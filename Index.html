@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Executivo | Planejamento Estratégico do Painel</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#050816;--bg2:#07111f;--card:rgba(255,255,255,.07);--stroke:rgba(255,255,255,.12);
+      --text:#f8fafc;--muted:#b8c3d6;--muted2:#7d8ca3;
+      --cyan:#38bdf8;--blue:#6366f1;--violet:#a855f7;--pink:#ec4899;--green:#22c55e;--yellow:#f59e0b;--orange:#f97316;
+      --shadow:0 24px 80px rgba(0,0,0,.4);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--text);
+      background:
+        radial-gradient(circle at 5% 5%,rgba(56,189,248,.2),transparent 35%),
+        radial-gradient(circle at 95% 5%,rgba(168,85,247,.2),transparent 35%),
+        linear-gradient(135deg,#050816,#07111f 50%,#0b1020);
+      background-attachment:fixed;
+    }
+    .wrap{width:min(1540px,calc(100vw - 32px));margin:auto;padding:24px 0 56px}
+    .panel{backdrop-filter:blur(20px);background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid var(--stroke);box-shadow:var(--shadow);border-radius:24px;padding:24px}
+    .hero{display:grid;grid-template-columns:1.4fr .6fr;gap:18px;margin-bottom:18px}
+    .hero-main{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+    .hero-side{display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+    .kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);font-size:12px;font-weight:800;text-transform:uppercase;align-self:flex-start;margin-bottom:14px}
+    .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+    h1{margin:0;font-size:clamp(32px,4.5vw,54px);line-height:1;letter-spacing:-.04em;font-weight:900}.grad{background:linear-gradient(90deg,#7dd3fc,#c084fc,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .subtitle{margin:14px 0 0;color:var(--muted);font-size:15px;line-height:1.5;max-width:850px}
+    .actions{margin-top:20px;display:flex;gap:12px}
+    button,input{font-family:inherit;border:1px solid rgba(255,255,255,.14);color:var(--text);background:rgba(255,255,255,.08);border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;transition:.2s}button:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}.primary{border:0;background:linear-gradient(135deg,rgba(56,189,248,.95),rgba(168,85,247,.95));box-shadow:0 8px 24px rgba(99,102,241,.3)}
+    .status-title{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.big{font-size:68px;line-height:1;font-weight:900;margin:0;color:var(--cyan)}.note{color:var(--muted2);margin:10px 0 0;font-size:13px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.kpi{padding:18px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--stroke)}.kpi-label{color:var(--muted);font-size:12px;text-transform:uppercase;font-weight:800;margin:0 0 8px}.kpi-value{margin:0;font-size:18px;font-weight:900;line-height:1.3;color:#fff}.kpi-foot{margin:6px 0 0;color:var(--muted2);font-size:12px}
+    .filters{margin-bottom:18px}input{width:100%;max-width:400px;cursor:text}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+    .grid-full{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:18px}
+    .card{min-height:380px;display:flex;flex-direction:column}.head{margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px}.title{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em}.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .chart{flex:1;position:relative;min-height:320px}.tall{min-height:460px}
+    .rank-list{display:grid;gap:10px;margin-top:8px}.rank{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+    .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-weight:900;font-size:13px}
+    .rname{font-weight:700;font-size:13px;line-height:1.4}.bar{margin-top:6px;height:5px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+    .cnt{font-weight:900;font-size:16px;color:var(--cyan)}
+    .scroller{flex:1;overflow-y:auto;max-height:360px;padding-right:6px;display:grid;gap:10px}
+    .idea-card{padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border-left:4px solid var(--cyan);font-size:13.5px;line-height:1.5;color:#e2e8f0}
+    .idea-author{font-size:11px;color:var(--muted2);margin-top:6px;text-align:right;font-weight:700}
+    .loading{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#050816;backdrop-filter:blur(10px)}.loader{width:40px;height:40px;border-radius:999px;border:4px solid rgba(255,255,255,.1);border-top-color:var(--cyan);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hidden{display:none!important}
+    @media(max-width:1120px){.hero,.grid-2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:680px){.kpis{grid-template-columns:1fr}input{max-width:100%}}
+  </style>
+</head>
+<body>
+  <div class="loading" id="loading"><div class="loader"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="kicker"><span class="pulse"></span> Mapeamento Preciso de Variáveis</div>
+        <h1>Decisão Estratégica: <span class="grad">Painel Integrado</span></h1>
+        <p class="subtitle">Visão executiva isolada e sem cortes. Utilize os gráficos segmentados para definir o formato de debate, o volume de convidados externos e mapear as comissões organizadoras.</p>
+        <div class="actions">
+          <button class="primary" onclick="loadData(true)">Atualizar via Planilha</button>
+          <button onclick="window.print()">Exportar PDF</button>
+        </div>
+      </div>
+      <aside class="panel hero-side">
+        <div>
+          <div class="status-title">Respostas Coletadas</div>
+          <p class="big" id="totalResponses">0</p>
+          <p class="note" id="statusNote">Carregando ecossistema...</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><p class="kpi-label">Eixo Temático Principal</p><p class="kpi-value" id="temaLider">--</p><p class="kpi-foot" id="temaLiderFoot">--</p></div>
+      <div class="kpi"><p class="kpi-label">Formato Consensual</p><p class="kpi-value" id="formatoLider">--</p><p class="kpi-foot" id="formatoLiderFoot">--</p></div>
+      <div class="kpi"><p class="kpi-label">Meta de Convidados</p><p class="kpi-value" id="metaConvidados">--</p><p class="kpi-foot">Número ideal sugerido</p></div>
+      <div class="kpi"><p class="kpi-label">Perfil Mais Relevante</p><p class="kpi-value" id="perfilLider">--</p><p class="kpi-foot">Target para prospecção</p></div>
+    </section>
+
+    <div class="filters">
+      <input id="searchInput" type="search" placeholder="Filtrar visuais por palavra-chave ou nome..." oninput="renderDashboard()">
+    </div>
+
+    <section class="grid-full">
+      <div class="panel card">
+        <div class="head"><h2 class="title">1. Curadoria Científica: Mapa de Temáticas Prioritárias</h2><p class="sub">Contagem absoluta de menções com quebra estruturada de seleções múltiplas.</p></div>
+        <div class="chart tall"><canvas id="themesChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel card">
+        <div class="head"><h2 class="title">2. Estrutura Narrativa do Eixo Central</h2><p class="sub">Direcionamento conceitual majoritário do debate.</p></div>
+        <div class="chart"><canvas id="axisChart"></canvas></div>
+      </div>
+      <div class="panel card">
+        <div class="head"><h2 class="title">3. Modelagem de Formato e Dinâmica</h2><p class="sub">Visual independente desmembrado por opção de apresentação individual (Mesa-redonda, Painel, Blocos temáticos etc.).</p></div>
+        <div class="chart"><canvas id="formatChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel card">
+        <div class="head"><h2 class="title">4. Alocação Externa: Perfis de Convidados Indicados</h2><p class="sub">Quem devemos convidar? Mapeamento por área de atuação e competência.</p></div>
+        <div class="chart"><canvas id="profilesChart"></canvas></div>
+      </div>
+      <div class="panel card">
+        <div class="head"><h2 class="title">5. Dimensionamento: Quantidade Ideal de Palestrantes</h2><p class="sub">Consenso sobre o volume ideal de palestrantes externos para evitar gargalos de tempo.</p></div>
+        <div class="chart"><canvas id="guestCountChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-full">
+      <div class="panel card">
+        <div class="head"><h2 class="title">6. Gestão de Projetos: Força de Trabalho por Frentes de Contribuição</h2><p class="sub">Voluntários por comitê organizador. Use este gráfico para montar e delegar as equipes operacionais do evento.</p></div>
+        <div class="chart tall"><canvas id="frontsChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel card">
+        <div class="head"><h2 class="title">7. Portfólio de Títulos Propostos</h2><p class="sub">Sugestões de nomenclatura completas colhidas na base.</p></div>
+        <div class="rank-list" id="rankingList"></div>
+      </div>
+      <div class="panel card">
+        <div class="head"><h2 class="title">8. Diretrizes Estratégicas & Mural de Ideias</h2><p class="sub">Filtro avançado de orientações qualitativas reais deixadas pelos participantes.</p></div>
+        <div class="scroller" id="qualitativeMural"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    Chart.register(ChartDataLabels);
+
+    const CONFIG = {
+      spreadsheetId: '1VYCebbEDa4RYMllJpBd2_mKGIuh1mP6E3hFxD6fltP0',
+      sheetGid: '1193887835',
+      timeoutMs: 12000
+    };
+
+    let rawRows = [
+      {"Carimbo de data/hora": "17/05/2026 19:39:48", "Nome": "Roberta Inácia Duarte", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inovação Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "Inovação e Novas Estruturas Organizacionais", "Sugestão de título para o painel": "Inovação e Estruturas Organizacionais", "Qual formato você considera mais interessante?": "Mesa-redonda", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Inovação", "Em quais frentes você teria interesse em contribuir?": "Comunicação e divulgação", "Sugestões adicionais, ideias ou direcionamentos": "X"},
+      {"Carimbo de data/hora": "17/05/2026 20:04:32", "Nome": "Henrique Dias Alperstedt", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Jogos de Poder e IA, Cultura Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "IA e Transformações Organizacionais", "Qual formato você considera mais interessante?": "Painel tradicional com mediação, Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Startups, Setor público, Tecnologia/IA, RH e Cultura, Inovação", "Em quais frentes você teria interesse em contribuir?": "Estruturação do evento", "Sugestões adicionais, ideias ou direcionamentos": "."},
+      {"Carimbo de data/hora": "17/05/2026 20:43:39", "Nome": "Veríssimo", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "Organizações em transformação: mudanças promovidas pelo advento da inteligência artificial", "Qual formato você considera mais interessante?": "Painel tradicional com mediação", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Startups, Setor público, Inovação", "Em quais frentes você teria interesse em contribuir?": "Governança e organização", "Sugestões adicionais, ideias ou direcionamentos": "Não."},
+      {"Carimbo de data/hora": "17/05/2026 22:02:04", "Nome": "Ricardo Silva de Sousa", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Ética em IA", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "IA em Ação: Como a Inteligência Artificial Está Redesenhando as Organizações", "Qual formato você considera mais interessante?": "Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Tecnologia/IA, RH e Cultura, Inovação", "Em quais frentes você teria interesse em contribuir?": "Comunicação e divulgação, Mediação, Cerimonial e protocolo", "Sugestões adicionais, ideias ou direcionamentos": "O pessoal que contribuiu com nomes buscar contatos para verificar a agenda."},
+      {"Carimbo de data/hora": "17/05/2026 22:08:53", "Nome": "Bianca dos Santos Costa", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Gestão do Conhecimento", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "IA nas organizações", "Qual formato você considera mais interessante?": "Painel tradicional com mediação", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Startups, Setor público, Jurídico/regulação, Tecnologia/IA", "Em quais frentes você teria interesse em contribuir?": "Estruturação do evento", "Sugestões adicionais, ideias ou direcionamentos": "Distribuir os alunos em grupos para estruturar cada etapa"},
+      {"Carimbo de data/hora": "18/05/2026 10:25:02", "Nome": "Marcelo dos Santos Rodrigues", "Quais temas você considera PRIORITÁRIOS para o painel?": "Cultura Organizacional, Mudança Organizacional, Inovação Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "Organizações Contemporâneas e Tecnologia", "Sugestão de título para o painel": "As organizações na atualidade: inovações e mudanças.", "Qual formato você considera mais interessante?": "Modelo híbrido", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Setor público", "Em quais frentes você teria interesse em contribuir?": "Pesquisa e referências, Mediação", "Sugestões adicionais, ideias ou direcionamentos": "Creio que a IA possa fazer parte de todos os eventos, mas que não deva ser o eixo central das conversas, mas sim as organizações."},
+      {"Carimbo de data/hora": "18/05/2026 10:53:55", "Nome": "Gabriel Pfau Teixeira", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Mudança Organizacional, Inovação Organizacional, Níveis de Maturidade Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "Entre Algoritmos e Organizações: A Nova Arquitetura das Organizações", "Qual formato você considera mais interessante?": "Painel tradicional com mediação", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Executivos, Startups, Tecnologia/IA, Inovação", "Em quais frentes você teria interesse em contribuir?": "Governança e organização, Estruturação do evento", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 10:54:21", "Nome": "Leonardo Ulisses Moraes", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Ética em IA, Burocracia e IA", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "Os impactos da Inteligência Artificial nas organizações", "Qual formato você considera mais interessante?": "Painel tradicional com mediação", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Executivos, Setor público, Jurídico/regulação, Tecnologia/IA", "Em quais frentes você teria interesse em contribuir?": "Comunicação e divulgação, Estruturação do evento, Mediação", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 11:07:03", "Nome": "Douglas Berto", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Jogos de Poder e IA, Burocracia e IA", "Qual deveria ser o eixo CENTRAL do painel?": "IA, Poder e Sociedade", "Sugestão de título para o painel": "Inteligência Artificial e os Novos Arranjos de Poder nas Organizações", "Qual formato você considera mais interessante?": "Debate aberto", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Setor público, Tecnologia/IA", "Em quais frentes você teria interesse em contribuir?": "Pesquisa e referências, Estruturação do evento", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 11:38:16", "Nome": "Julia", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Inovação Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "Organizações Contemporâneas e Tecnologia", "Sugestão de título para o painel": "Organizações Contemporâneas e Tecnologia", "Qual formato você considera mais interessante?": "Painel tradicional com mediação, Debate aberto, Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Tecnologia/IA, Inovação", "Em quais frentes você teria interesse em contribuir?": "Estruturação do evento", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 12:13:34", "Nome": "Milene Medeiros", "Quais temas você considera PRIORITÁRIOS para o painel?": "Jogos de Poder e IA, Cultura Organizacional, Mudança Organizacional, Gestão do Conhecimento, Inovação Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "Inovação e Novas Estruturas Organizacionais", "Sugestão de título para o painel": "Precisaria definir os temas e palestrantes para depois ver o título", "Qual formato você considera mais interessante?": "Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Executivos, Setor público, Inovação", "Em quais frentes você teria interesse em contribuir?": "Pesquisa e referências, Elaboração de perguntas", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 12:24:20", "Nome": "Wilson Leite da Silva Filho", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Ética em IA", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "IA e Transformações Organizacionais", "Qual formato você considera mais interessante?": "Painel tradicional com mediação, Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Setor público, Tecnologia/IA, Inovação", "Em quais frentes você teria interesse em contribuir?": "Mediação", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 12:35:25", "Nome": "Marco Antonio Schneider", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Jogos de Poder e IA, Gestão do Conhecimento, Ética em IA, Transformações do Trabalho, Burocracia e IA", "Qual deveria ser o eixo CENTRAL do painel?": "IA, Cultura e Trabalho", "Sugestão de título para o painel": "A Reinvenção do Trabalho: Conhecimento, Ética e IA", "Qual formato você considera mais interessante?": "Painel tradicional com mediação", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Startups, Setor público, Jurídico/regulação, Tecnologia/IA", "Em quais frentes você teria interesse em contribuir?": "Relatoria/documentação", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 12:47:32", "Nome": "Ronald Matos Lopes", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Mudança Organizacional, Gestão do Conhecimento, Estrutura Organizacional, Inovação Organizacional, Burocracia e IA, Cansaço do consumidor", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "Inteligência Artificial nas Organizações: Desafios e Perspectivas Contemporâneas", "Qual formato você considera mais interessante?": "Debate aberto, Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Setor público", "Em quais frentes você teria interesse em contribuir?": "Governança e organização, Contato com convidados", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 12:50:00", "Nome": "GISELLE", "Quais temas você considera PRIORITÁRIOS para o painel?": "Mudança Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "Inovação e Novas Estruturas Organizacionais", "Sugestão de título para o painel": "Sem sugestões", "Qual formato você considera mais interessante?": "Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Executivos, Setor público, Inovação", "Em quais frentes você teria interesse em contribuir?": "Relatoria/documentação", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 13:05:54", "Nome": "Karoline Klein", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "Inteligência artificial nas organizações", "Qual formato você considera mais interessante?": "Blocos temáticos", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "6 ou mais", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Startups, Setor público, Jurídico/regulação, Tecnologia/IA, RH e Cultura, Inovação, Consultoria", "Em quais frentes você teria interesse em contribuir?": "Comunicação e divulgação, Estruturação do evento, Relatoria/documentação", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 13:10:21", "Nome": "Emilly Angelo", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Inovação Organizacional, Burocracia e IA", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "IA e Direitos: desafios para instituições públicas contemporâneas", "Qual formato você considera mais interessante?": "Debate aberto, Modelo híbrido", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "3", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Setor público, Tecnologia/IA, RH e Cultura, Inovação", "Em quais frentes você teria interesse em contribuir?": "Governança e organização, Curadoria de conteúdo", "Sugestões adicionais, ideias ou direcionamentos": ""},
+      {"Carimbo de data/hora": "18/05/2026 14:18:54", "Nome": "Heloisa Soares", "Quais temas você considera PRIORITÁRIOS para o painel?": "Inteligência Artificial nas Organizações, Cultura Organizacional, Gestão do Conhecimento, Inovação Organizacional", "Qual deveria ser o eixo CENTRAL do painel?": "IA e Transformações Organizacionais", "Sugestão de título para o painel": "Os impactos da IA nas organizações contemporâneas e seus desafios", "Qual formato você considera mais interessante?": "Blocos temáticos, Modelo híbrido", "Qual seria a quantidade ideal de convidados externos? (Pelo formato que você sugeriu)": "4", "Quais perfis de convidados seriam mais relevantes?": "Pesquisadores, Executivos, Setor público, Tecnologia/IA, RH e Cultura", "Em quais frentes você teria interesse em contribuir?": "Comunicação e divulgação, Contato com convidados", "Sugestões adicionais, ideias ou direcionamentos": ""}
+    ];
+
+    let charts = {};
+    const palette = ['#38bdf8','#6366f1','#a855f7','#ec4899','#22c55e','#f59e0b','#f97316','#14b8a6','#ef4444'];
+
+    function normalize(val) {
+      return String(val || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+    }
+
+    function splitMulti(val) {
+      if(!val) return [];
+      return String(val).split(/,\s*|;\s*|\n/).map(i => i.trim()).filter(Boolean);
+    }
+
+    async function loadData(showLoader = false) {
+      if(showLoader) document.getElementById('loading').classList.remove('hidden');
+      try {
+        const freshData = await fetchRowsByJsonp();
+        if(freshData && freshData.length > 0) {
+          rawRows = freshData;
+        }
+        renderDashboard();
+        document.getElementById('loading').classList.add('hidden');
+      } catch(e) {
+        renderDashboard();
+        document.getElementById('loading').classList.add('hidden');
+      }
+    }
+
+    function fetchRowsByJsonp() {
+      return new Promise((resolve, reject) => {
+        const cb = 'jsonp_sheet_' + Date.now();
+        const timeout = setTimeout(() => { cleanup(); reject(new Error('Timeout')); }, CONFIG.timeoutMs);
+        
+        function cleanup() { clearTimeout(timeout); const s = document.getElementById(cb); if(s) s.remove(); delete window[cb]; }
+
+        window[cb] = function(res) {
+          cleanup();
+          if(!res?.table?.cols || !res?.table?.rows) return reject(new Error('Formato inválido'));
+          const hdrs = res.table.cols.map((c, i) => String(c.label || '').trim() || 'Col' + (i + 1));
+          resolve(res.table.rows.map(r => {
+            const o = {};
+            hdrs.forEach((h, i) => { o[h] = r.c && r.c[i] ? (r.c[i].f || r.c[i].v || '') : ''; });
+            return o;
+          }));
+        };
+
+        const script = document.createElement('script');
+        script.id = cb;
+        script.src = `https://docs.google.com/spreadsheets/d/${CONFIG.spreadsheetId}/gviz/tq?gid=${CONFIG.sheetGid}&headers=1&tq=${encodeURIComponent('select *')}&tqx=responseHandler:${cb}&cb=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    function renderDashboard() {
+      if(!rawRows.length) return;
+      
+      const search = normalize(document.getElementById('searchInput').value);
+      const filtered = rawRows.filter(r => !search || normalize(Object.values(r).join(' ')).includes(search));
+
+      const keys = Object.keys(rawRows[0]);
+      const themesCol = keys[3];       
+      const axisCol = keys[4];         
+      const titleCol = keys[5];        
+      const formatCol = keys[6];       
+      const guestCountCol = keys[7];   
+      const profilesCol = keys[8];     
+      const frontsCol = keys[9];       
+      const suggestionsCol = keys[10]; 
+
+      const themesArr = filtered.flatMap(r => splitMulti(r[themesCol]));
+      const axisArr = filtered.flatMap(r => splitMulti(r[axisCol]));
+      const formatArr = filtered.flatMap(r => splitMulti(r[formatCol]));
+      const profilesArr = filtered.flatMap(r => splitMulti(r[profilesCol]));
+      const frontsArr = filtered.flatMap(r => splitMulti(r[frontsCol]));
+      const guestCountArr = filtered.map(r => String(r[guestCountCol] || '').trim()).filter(Boolean);
+
+      const countMap = arr => arr.reduce((acc, v) => { acc[v] = (acc[v] || 0) + 1; return acc; }, {});
+      const sortMap = obj => Object.entries(obj).sort((a,b) => b[1] - a[1]);
+
+      const themeEntries = sortMap(countMap(themesArr));
+      const axisEntries = sortMap(countMap(axisArr));
+      const formatEntries = sortMap(countMap(formatArr));
+      const profileEntries = sortMap(countMap(profilesArr));
+      const frontsEntries = sortMap(countMap(frontsArr));
+      const guestCountEntries = sortMap(countMap(guestCountArr));
+
+      const total = filtered.length;
+      document.getElementById('totalResponses').textContent = total;
+      document.getElementById('statusNote').textContent = `${total} formulários consolidados estrategicamente.`;
+
+      if(total > 0) {
+        document.getElementById('temaLider').textContent = themeEntries[0]?.[0] || '--';
+        document.getElementById('temaLiderFoot').textContent = `${themeEntries[0]?.[1] || 0} menções estruturadas`;
+        document.getElementById('formatoLider').textContent = formatEntries[0]?.[0] || '--';
+        document.getElementById('formatoLiderFoot').textContent = `${formatEntries[0]?.[1] || 0} indicações limpas`;
+        document.getElementById('metaConvidados').textContent = `${guestCountEntries[0]?.[0] || '--'} Convidados`;
+        document.getElementById('perfilLider').textContent = profileEntries[0]?.[0] || '--';
+      }
+
+      renderHorizontalBar('themesChart', themeEntries);
+      renderPieChart('axisChart', axisEntries);
+      renderPieChart('formatChart', formatEntries); 
+      renderHorizontalBar('profilesChart', profileEntries);
+      renderPieChart('guestCountChart', guestCountEntries);
+      renderHorizontalBar('frontsChart', frontsEntries);
+
+      const rankEl = document.getElementById('rankingList');
+      const validTitles = filtered.map(r => String(r[titleCol] || '').trim()).filter(t => t && normalize(t) !== 'sem sugestoes' && t.length > 5);
+      rankEl.innerHTML = validTitles.slice(0, 5).map((title, i) => `
+        <div class="rank">
+          <div class="n">${i+1}</div>
+          <div><div class="rname" style="font-size:12.5px; font-weight:600;">${title}</div></div>
+        </div>
+      `).join('') || '<div style="color:var(--muted2); padding:10px;">Nenhuma proposta explícita registrada.</div>';
+
+      const muralEl = document.getElementById('qualitativeMural');
+      muralEl.innerHTML = '';
+      let entriesCount = 0;
+      filtered.forEach(r => {
+        const text = String(r[suggestionsCol] || '').trim();
+        const author = String(r['Nome'] || 'Participante').trim();
+        const clean = normalize(text);
+        if(text && clean !== 'x' && clean !== '.' && clean !== 'nao.' && clean !== 'não.') {
+          entriesCount++;
+          muralEl.innerHTML += `
+            <div class="idea-card">
+              <div>"${text}"</div>
+              <div class="idea-author">— ${author}</div>
+            </div>`;
+        }
+      });
+      if(entriesCount === 0) muralEl.innerHTML = '<div style="color:var(--muted2); padding:10px;">Sem comentários adicionais detalhados nesta amostragem.</div>';
+    }
+
+    function renderHorizontalBar(id, entries) {
+      if(charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type: 'bar',
+        data: {
+          labels: entries.map(e => e[0]),
+          datasets: [{
+            data: entries.map(e => e[1]),
+            backgroundColor: entries.map((_, i) => palette[i % palette.length] + 'D9'),
+            borderColor: entries.map((_, i) => palette[i % palette.length]),
+            borderWidth: 1.5, borderRadius: 6, maxBarThickness: 24
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 40, left: 10 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { color: '#fff', anchor: 'end', align: 'right', font: { weight: 900, size: 12 } }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#b8c3d6', precision: 0 } },
+            y: { 
+              grid: { display: false }, 
+              ticks: { 
+                color: '#f8fafc', font: { weight: 700, size: 11.5 },
+                autoSkip: false
+              } 
+            }
+          }
+        }
+      });
+    }
+
+    function renderPieChart(id, entries) {
+      if(charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type: 'pie',
+        data: {
+          labels: entries.map(e => e[0]),
+          datasets: [{
+            data: entries.map(e => e[1]),
+            backgroundColor: entries.map((_, i) => palette[i % palette.length] + 'E6'),
+            borderWidth: 2, borderColor: '#07111f'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { 
+              position: 'bottom', 
+              labels: { 
+                color: '#f8fafc', padding: 10, font: { weight: 600, size: 11 },
+                boxWidth: 8, usePointStyle: true
+              } 
+            },
+            datalabels: {
+              color: '#fff', font: { weight: 800, size: 12 },
+              formatter: (val, ctx) => {
+                const tot = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                return tot ? Math.round(val / tot * 100) + '%' : '';
+              }
+            }
+          }
+        }
+      });
+    }
+
+    loadData(false);
+  </script>
+</body>
+</html>
